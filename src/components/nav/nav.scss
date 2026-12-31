@@ -103,9 +103,9 @@ nav.demo-nav {
         transition: background-color 0.15s ease;
 
         .nav-icon {
-          font-size: 22px;
-          color: var(--ti-color-primary);
-          opacity: 0.76;
+          font-size: 26px;
+          color: var(--ti-color-info);
+          opacity: 0.88;
           transition: opacity 0.15s ease;
         }
 
@@ -134,7 +134,7 @@ nav.demo-nav {
         color: var(--ti-color-selected-f);
 
         .nav-icon {
-          color: var(--ti-color-primary);
+          color: var(--ti-color-info);
           opacity: 1;
         }
         > span {
