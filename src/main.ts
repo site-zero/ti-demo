@@ -20,6 +20,7 @@ import NavCom from "./components/nav/NavCom.vue";
 import en_us from "./i18n/en-us.json";
 import zh_cn from "./i18n/zh-cn.json";
 import "./style.scss";
+import "@site0/tijs/style.css";
 import { DD_COUNTRY, DD_CURRENCY, DD_QUANTITY } from "./support";
 import { DD_COLOR_THEME } from "./support/dd-color-theme";
 import { DD_LANG } from "./support/dd-lang";
