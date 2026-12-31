@@ -1,7 +1,7 @@
 {
   "name": "ti-demo",
   "private": true,
-  "version": "1.0.24",
+  "version": "1.0.25",
   "description": "Deom Site for Tijs",
   "type": "module",
   "scripts": {
