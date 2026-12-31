@@ -155,7 +155,7 @@
         <section class="nav-items-grid">
           <div v-for="it in grp.items" :key="it.name" :class="getItemClass(it)" class="nav-item" :data-com="it.name">
             <RouterLink :to="it.href">
-              <TiIcon class="s24" :value="it.icon" />
+              <TiIcon class="nav-icon" :value="it.icon" />
               <span :title="`${it.name} (${it.group})`">{{ it.label }}</span>
             </RouterLink>
           </div>
