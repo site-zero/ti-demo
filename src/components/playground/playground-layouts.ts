@@ -6,26 +6,44 @@ import { PlaygroundApi } from './use-playground-api';
 export function buildStageStyles(
   api: PlaygroundApi,
   viewport: ViewportState,
+  background: 'transparent' | 'filled' = 'filled',
 ): { bodyStyle: Record<string, string>; mainStyle: Record<string, unknown> } {
+  const isTransparentBg = background === 'transparent';
   const size = resolveViewportSize(viewport);
   const isFullCanvas = size.width === '100%' && size.height === '100%';
   const mainStyle: Record<string, unknown> = {
     ...api.getMainStyle(size),
   };
+  const bodyStyle: Record<string, string> = {
+    display: 'flex',
+    overflow: 'auto',
+    position: 'relative',
+    padding: isFullCanvas ? '4px' : '24px',
+  };
   if (!isFullCanvas) {
-    mainStyle.backgroundColor = 'var(--ti-color-card)';
-    mainStyle.border = '1px solid var(--ti-color-border)';
-    mainStyle.boxShadow = '0 4px 18px rgba(0, 0, 0, 0.14)';
-    mainStyle.borderRadius = '8px';
+    // 透明模式不铺内联灰底/白底（否则会盖住棋盘格），让 wrapper 的棋盘格连续透出来
+    if (!isTransparentBg) {
+      bodyStyle.backgroundColor = '#e4e8f0';
+      mainStyle.backgroundColor = 'var(--ti-color-card)';
+    } else {
+      mainStyle.backgroundColor = 'transparent';
+    }
+    // 设备机身外框：手机厚框大圆角、平板略薄框小圆角，自定义走通用设备框
+    if (viewport.preset === 'mobile') {
+      mainStyle.border = '7px solid #2f343c';
+      mainStyle.borderRadius = '26px';
+    } else if (viewport.preset === 'pad') {
+      mainStyle.border = '5px solid #2f343c';
+      mainStyle.borderRadius = '18px';
+    } else {
+      mainStyle.border = '5px solid #2f343c';
+      mainStyle.borderRadius = '16px';
+    }
+    mainStyle.boxShadow = '0 12px 32px rgba(0, 0, 0, 0.18)';
     mainStyle.padding = '12px';
   }
   return {
-    bodyStyle: {
-      display: 'flex',
-      overflow: 'auto',
-      position: 'relative',
-      padding: isFullCanvas ? '4px' : '14px',
-    },
+    bodyStyle,
     mainStyle,
   };
 }
@@ -42,7 +60,7 @@ function _tabsRow(): LayoutBlock {
 }
 
 function _liveBlock(api: PlaygroundApi, mode: PlaygroundLayoutMode, viewport: ViewportState, background: 'transparent' | 'filled'): LayoutBlock {
-  const stage = buildStageStyles(api, viewport);
+  const stage = buildStageStyles(api, viewport, background);
   return {
     type: 'block',
     name: 'live',
@@ -70,7 +88,7 @@ export function buildPlaygroundLayout(
   background: 'transparent' | 'filled',
 ): LayoutGridProps {
   const base: LayoutGridProps = {
-    className: 'fit-parent as-card with-shadow r-s',
+    className: 'fit-parent as-card with-shadow r-s demo-playground',
     gridStyle: {
       backgroundColor: 'var(--ti-color-border-thin)',
       padding: 'var(--ti-gap-m)',
