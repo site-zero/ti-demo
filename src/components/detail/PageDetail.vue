@@ -68,13 +68,18 @@
       margin: 0;
       gap: 10px;
 
+      .ti-icon {
+        color: var(--ti-color-info);
+      }
       .com-title {
         font-weight: 700;
+        color: var(--ti-color-info);
       }
       .com-label {
+        color: var(--ti-color-info);
+        opacity: 0.78;
         font-size: 0.85em;
         font-weight: 400;
-        color: var(--ti-color-track);
         flex: 1 1 auto;
         overflow: hidden;
         text-overflow: ellipsis;
