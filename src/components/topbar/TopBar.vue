@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { TiButton, TiDropTag, TiInputNum, TiSwitcher } from '@site0/tijs';
+  import { TiButton, TiDropTag, TiIcon, TiInputNum, TiSwitcher } from '@site0/tijs';
   import { computed, ref } from 'vue';
   import { RouterLink } from 'vue-router';
   import { useDemoI18n } from '../../app/use-demo-i18n';
@@ -28,9 +28,9 @@
   ];
 
   const vpOptions = [
-    { value: 'pc', icon: 'fas-desktop', text: 'PC', className: 'sw-vp-pc' },
-    { value: 'pad', icon: 'fas-tablet-screen-button', text: 'Pad', className: 'sw-vp-pad' },
-    { value: 'mobile', icon: 'fas-mobile-screen', text: '手机', className: 'sw-vp-mobile' },
+    { value: 'pc', icon: 'fas-desktop', className: 'sw-vp-pc', tip: 'PC' },
+    { value: 'pad', icon: 'fas-tablet-screen-button', className: 'sw-vp-pad', tip: 'Pad' },
+    { value: 'mobile', icon: 'fas-mobile-screen', className: 'sw-vp-mobile', tip: '手机' },
   ];
 
   const themeOptions = [
@@ -118,9 +118,9 @@
         <TiSwitcher
           :value="workbench.layoutMode.value"
           :options="layoutOptions"
-          defaultItemType="primary"
+          defaultItemType="info"
           itemSize="s"
-          itemGap="none"
+          itemGap="t"
           itemRadius="s"
           :readonly="!comSelected"
           @change="(v) => workbench.setLayoutMode(v === 'TB' || v === 'FU' ? v : 'LR')" />
@@ -132,9 +132,9 @@
         <TiSwitcher
           :value="workbench.background.value"
           :options="bgOptions"
-          defaultItemType="primary"
+          defaultItemType="info"
           itemSize="s"
-          itemGap="none"
+          itemGap="t"
           itemRadius="s"
           :readonly="!comSelected"
           @change="(v) => workbench.setBackground(v === 'transparent' ? 'transparent' : 'filled')" />
@@ -142,27 +142,30 @@
 
       <!-- 设备尺寸 -->
       <div class="tool-cell cell-vp" data-testid="cell-viewport" :title="t('demo-top-viewport')">
-        <span class="cell-label">{{ t('demo-top-viewport') }}</span>
+        <div class="cell-label-row">
+          <span class="cell-label">{{ t('demo-top-viewport') }}</span>
+          <button
+            ref="triggerWrap"
+            type="button"
+            class="vp-custom-trigger"
+            :class="{ 'is-active': workbench.viewport.value.preset === 'custom' }"
+            data-testid="vp-custom-btn"
+            :disabled="!comSelected"
+            :title="t('demo-top-vp-custom')"
+            @click="customOpen ? (customOpen = false) : openCustomPopover()">
+            <TiIcon :value="'fas-sliders-h'" />
+          </button>
+        </div>
         <div class="vp-control-row">
           <TiSwitcher
             :value="workbench.viewport.value.preset === 'custom' ? '' : workbench.viewport.value.preset"
             :options="vpOptions"
-            defaultItemType="primary"
+            defaultItemType="info"
             itemSize="s"
-            itemGap="none"
+            itemGap="t"
             itemRadius="s"
             :readonly="!comSelected"
             @change="(v) => v && choosePreset(v as 'pc' | 'pad' | 'mobile')" />
-          <div ref="triggerWrap" class="vp-custom-wrap" data-testid="vp-custom-btn">
-            <TiButton
-              icon="fas-sliders-h"
-              :text="t('demo-top-vp-custom')"
-              boxFontSize="s"
-              boxPadding="t"
-              color="primary"
-              :disabled="!comSelected"
-              @click="customOpen ? (customOpen = false) : openCustomPopover()" />
-          </div>
         </div>
       </div>
 
@@ -172,9 +175,9 @@
         <TiSwitcher
           :value="themeColor"
           :options="themeOptions"
-          defaultItemType="primary"
+          defaultItemType="info"
           itemSize="s"
-          itemGap="none"
+          itemGap="t"
           itemRadius="s"
           @change="onThemeSwitch" />
       </div>
@@ -210,7 +213,7 @@
           <TiSwitcher
             :value="draftWidthUnit"
             :options="unitOptions"
-            defaultItemType="primary"
+            defaultItemType="info"
             itemSize="s"
             itemGap="none"
             itemRadius="s"
@@ -228,7 +231,7 @@
           <TiSwitcher
             :value="draftHeightUnit"
             :options="unitOptions"
-            defaultItemType="primary"
+            defaultItemType="info"
             itemSize="s"
             itemGap="none"
             itemRadius="s"
@@ -258,8 +261,8 @@
     padding: 0;
     box-sizing: border-box;
     background-color: transparent;
-    color: var(--ti-color-body-f);
-    border-bottom: 1px solid var(--ti-color-border-thin);
+    color: var(--ti-color-info);
+    border-bottom: 1px solid var(--ti-color-info-r);
 
     .brand {
       display: flex;
@@ -267,12 +270,13 @@
       justify-content: center;
       align-items: flex-start;
       padding: 0 18px 0 14px;
-      color: inherit;
+      color: var(--ti-color-info);
       text-decoration: none;
       flex: 0 0 auto;
 
       .brand-title {
-        font-size: 21px;
+        color: var(--ti-color-info);
+        font-size: 24px;
         line-height: 1.15;
         font-weight: 800;
         letter-spacing: 0.4px;
@@ -300,8 +304,16 @@
       justify-content: center;
       gap: 4px;
       padding: 4px 14px;
-      border-left: 1px solid rgba(0, 0, 0, 0.13);
+      border-left: 1px solid var(--ti-color-info-r);
       flex: 0 0 auto;
+
+      .cell-label-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        line-height: 1;
+      }
 
       .cell-label {
         font-size: 10px;
@@ -311,14 +323,39 @@
         white-space: nowrap;
       }
 
+      .lang-drop-wrap,
+      .lang-drop-wrap .ti-drop-tag {
+        color: var(--ti-color-info);
+      }
+
       .vp-control-row {
         display: flex;
         align-items: center;
-        gap: 6px;
       }
 
-      .vp-custom-wrap .ti-button {
-        margin: 0;
+      .vp-custom-trigger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1px;
+        border: 0;
+        background: transparent;
+        font-size: 11px;
+        line-height: 1;
+        color: var(--ti-color-info);
+        cursor: pointer;
+        border-radius: 3px;
+
+        &:hover:not(:disabled) {
+          background: var(--ti-color-highlight);
+        }
+        &.is-active {
+          color: var(--ti-color-info);
+        }
+        &:disabled {
+          opacity: 0.4;
+          cursor: not-allowed;
+        }
       }
     }
 
