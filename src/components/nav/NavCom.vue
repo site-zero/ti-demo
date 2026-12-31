@@ -1,11 +1,12 @@
 <script setup lang="ts">
-  import { CssUtils, Dom, I18n, TiIcon } from '@site0/tijs';
+  import { CssUtils, Dom, I18n, TiDroplist, TiIcon, TiInput } from '@site0/tijs';
   import { computed, onMounted, ref, useTemplateRef, watch } from 'vue';
   import { useDemoI18n } from '../../app/use-demo-i18n';
   import { buildNavItems, groupNavItemsByRace, NavItem } from './build-nav-items';
   import { filterNavItems, groupsForMode, isGroupValidForMode } from './nav-filter';
   import './nav.scss';
   //-----------------------------------------------------
+  const ALL_VALUE = '__all__';
   const props = defineProps<{
     current?: string;
   }>();
@@ -20,9 +21,40 @@
   const baseItems = ref<NavItem[]>(buildNavItems());
   const totalCount = computed(() => baseItems.value.length);
 
-  const groupOptions = computed(() => groupsForMode(modeFilter.value));
+  // TiDroplist 下拉项（value 用哨兵值代替空串，避免空值被组件当成清空态）
+  const modeDropOptions = computed(() => [
+    { value: ALL_VALUE, text: t('demo-nav-mode-all') },
+    { value: 'full', text: 'full' },
+    { value: 'site', text: 'site' },
+    { value: 'admin', text: 'admin' },
+  ]);
+  const groupDropOptions = computed(() => [
+    { value: ALL_VALUE, text: t('demo-nav-group-all') },
+    ...groupsForMode(modeFilter.value).map((g) => ({ value: g as string, text: g as string })),
+  ]);
 
-  // 带显示名的条目；lang 变化时重新解析 i18n 名称
+  const modeDropValue = computed(() => modeFilter.value || ALL_VALUE);
+  const groupDropValue = computed(() => groupFilter.value || ALL_VALUE);
+
+  function onModeChange(val: unknown) {
+    modeFilter.value = !val || val === ALL_VALUE ? '' : String(val);
+  }
+  function onGroupChange(val: unknown) {
+    groupFilter.value = !val || val === ALL_VALUE ? '' : String(val);
+  }
+
+  // TiInput 搜索：@input 捕获冒泡的原生键盘输入实现即时过滤，@change 接住清除/失焦提交
+  function onSearchInputEvent(e: Event) {
+    const target = e.target as HTMLInputElement | null;
+    if (target && typeof target.value === 'string' && target.value !== keyword.value) {
+      keyword.value = target.value;
+    }
+  }
+  function onSearchChange(val: unknown) {
+    const v = typeof val === 'string' ? val : '';
+    if (v !== keyword.value) keyword.value = v;
+  }
+
   const labeledItems = computed(() => {
     void lang.value;
     return baseItems.value.map((it) => ({
@@ -40,7 +72,6 @@
   );
 
   const groups = computed(() => groupNavItemsByRace(filteredItems.value));
-
   const hasFilter = computed(() => Boolean(keyword.value.trim() || modeFilter.value || groupFilter.value));
 
   watch(modeFilter, (m) => {
@@ -86,32 +117,33 @@
 <template>
   <nav ref="el" class="demo-nav">
     <div class="nav-filter">
-      <div class="search-box">
-        <i class="fas fa-magnifying-glass"></i>
-        <input
-          v-model="keyword"
-          type="search"
+      <div class="search-row" data-testid="nav-search-input">
+        <TiInput
+          :value="keyword"
           :placeholder="t('demo-nav-search')"
-          :aria-label="t('demo-nav-search')"
-          data-testid="nav-search" />
+          boxFontSize="s"
+          v-on="{ input: onSearchInputEvent }"
+          @change="onSearchChange" />
       </div>
       <div class="select-grid">
-        <label class="filter-field">
-          <span>mode</span>
-          <select v-model="modeFilter" data-testid="nav-mode">
-            <option value="">{{ t('demo-nav-mode-all') }}</option>
-            <option value="full">full</option>
-            <option value="site">site</option>
-            <option value="admin">admin</option>
-          </select>
-        </label>
-        <label class="filter-field">
-          <span>group</span>
-          <select v-model="groupFilter" data-testid="nav-group">
-            <option value="">{{ t('demo-nav-group-all') }}</option>
-            <option v-for="g in groupOptions" :key="g" :value="g">{{ g }}</option>
-          </select>
-        </label>
+        <div class="filter-field">
+          <span class="field-label">mode</span>
+          <TiDroplist
+            data-testid="nav-mode-drop"
+            :value="modeDropValue"
+            :options="modeDropOptions"
+            boxFontSize="s"
+            @change="onModeChange" />
+        </div>
+        <div class="filter-field">
+          <span class="field-label">group</span>
+          <TiDroplist
+            data-testid="nav-group-drop"
+            :value="groupDropValue"
+            :options="groupDropOptions"
+            boxFontSize="s"
+            @change="onGroupChange" />
+        </div>
       </div>
     </div>
 
@@ -132,21 +164,15 @@
 
       <div v-if="groups.length === 0" class="nav-empty">
         <p>{{ t('demo-nav-empty') }}</p>
-        <button type="button" data-testid="nav-empty-clear" @click="clearFilters">{{ t('demo-nav-clear') }}</button>
+        <a class="clear-link" data-testid="nav-empty-clear" @click="clearFilters">{{ t('demo-nav-clear') }}</a>
       </div>
     </div>
 
     <aside class="nav-foot">
       <span class="count-text" data-testid="nav-count">{{ filteredItems.length }} / {{ totalCount }} {{ t('demo-nav-unit') }}</span>
-      <button
-        v-if="hasFilter"
-        type="button"
-        class="link-btn"
-        data-testid="nav-clear"
-        :title="t('demo-nav-clear')"
-        @click="clearFilters">
+      <a v-if="hasFilter" class="link-icon" data-testid="nav-clear" :title="t('demo-nav-clear')" @click="clearFilters">
         <i class="fas fa-filter-circle-xmark"></i>
-      </button>
+      </a>
       <a :title="t('demo-nav-locate')" @click.left="autoScrollCurrentIntoView('center')">
         <i class="fas fa-crosshairs"></i>
       </a>

@@ -1,13 +1,11 @@
 <script setup lang="ts">
+  import { TiButton, TiDropTag, TiInputNum, TiSwitcher } from '@site0/tijs';
   import { computed, ref } from 'vue';
   import { RouterLink } from 'vue-router';
-  import { useDemoI18n, DEMO_LANG_OPTIONS, DemoLang } from '../../app/use-demo-i18n';
-  import { useDemoTheme, DEMO_THEME_OPTIONS, DemoThemeColor } from '../../app/use-demo-theme';
-  import {
-    useDemoWorkbench,
-    DimensionUnit,
-    ViewportPreset,
-  } from '../../app/use-demo-workbench';
+  import { useDemoI18n } from '../../app/use-demo-i18n';
+  import { DemoThemeColor, useDemoTheme } from '../../app/use-demo-theme';
+  import { DimensionUnit, ViewportPreset, useDemoWorkbench } from '../../app/use-demo-workbench';
+  import { DD_LANG } from '../../support/dd-lang';
 
   const props = defineProps<{
     comSelected: boolean;
@@ -17,51 +15,68 @@
   const { themeColor, setThemeColor } = useDemoTheme();
   const workbench = useDemoWorkbench();
 
-  const layoutItems = [
-    { value: 'LR', icon: 'fas fa-table-columns', tip: 'LR · 左右分栏' },
-    { value: 'TB', icon: 'fas fa-grip-lines', tip: 'TB · 上下分栏' },
-    { value: 'FU', icon: 'fas fa-expand', tip: 'FU · 全屏预览' },
-  ] as const;
-
-  const themeItems: { value: DemoThemeColor; icon: string }[] = [
-    { value: 'light', icon: 'fas fa-sun' },
-    { value: 'dark', icon: 'fas fa-moon' },
-    { value: 'auto-color-mode', icon: 'fas fa-cloud-sun' },
+  // 统一使用 TiSwitcher（选项 icon 用 TiIcon 认识的 fas-* 格式）
+  const layoutOptions = [
+    { value: 'LR', icon: 'fas-table-columns', className: 'sw-layout-LR', tip: 'LR · 左右分栏' },
+    { value: 'TB', icon: 'fas-grip-lines', className: 'sw-layout-TB', tip: 'TB · 上下分栏' },
+    { value: 'FU', icon: 'fas-expand', className: 'sw-layout-FU', tip: 'FU · 全屏预览' },
   ];
 
-  const vpItems: { value: Exclude<ViewportPreset, 'custom'>; icon: string; label: string }[] = [
-    { value: 'pc', icon: 'fas fa-desktop', label: 'PC' },
-    { value: 'pad', icon: 'fas fa-tablet-screen-button', label: 'Pad' },
-    { value: 'mobile', icon: 'fas fa-mobile-screen', label: '手机' },
+  const bgOptions = [
+    { value: 'filled', icon: 'fas-fill', className: 'sw-bg-filled' },
+    { value: 'transparent', icon: 'fas-chess-board', className: 'sw-bg-transparent' },
   ];
 
-  function onLangChange(e: Event) {
-    const val = (e.target as HTMLSelectElement).value as DemoLang;
-    setLang(val);
+  const vpOptions = [
+    { value: 'pc', icon: 'fas-desktop', text: 'PC', className: 'sw-vp-pc' },
+    { value: 'pad', icon: 'fas-tablet-screen-button', text: 'Pad', className: 'sw-vp-pad' },
+    { value: 'mobile', icon: 'fas-mobile-screen', text: '手机', className: 'sw-vp-mobile' },
+  ];
+
+  const themeOptions = [
+    { value: 'light', icon: 'fas-sun', className: 'sw-theme-light', tip: 'light' },
+    { value: 'dark', icon: 'fas-moon', className: 'sw-theme-dark', tip: 'dark' },
+    { value: 'auto-color-mode', icon: 'fas-cloud-sun', className: 'sw-theme-auto', tip: 'auto-color-mode' },
+  ];
+
+  // 语言切换直接复用 TiDropTag 的 Languages 示例数据结构（国旗图标 + 文案）
+  const langOptions = DD_LANG.filter((d) => d.value === 'zh-cn' || d.value === 'en-us');
+
+  function onLangChange(val: unknown) {
+    if (val === 'zh-cn' || val === 'en-us') setLang(val);
+  }
+
+  function onThemeSwitch(val: unknown) {
+    setThemeColor(val as DemoThemeColor);
   }
 
   // ---------------- 自定义宽高弹层 ----------------
   const customOpen = ref(false);
-  const triggerBtn = ref<HTMLElement | null>(null);
+  const triggerWrap = ref<HTMLElement | null>(null);
   const popStyle = ref<Record<string, string>>({});
 
   const draftWidth = ref(640);
   const draftWidthUnit = ref<DimensionUnit>('px');
-  const draftHeight = ref<string>('');
+  const draftHeight = ref<number | null>(null);
   const draftHeightUnit = ref<DimensionUnit>('px');
+
+  const unitOptions = [
+    { value: 'px', text: 'px', className: 'sw-unit-px' },
+    { value: '%', text: '%', className: 'sw-unit-pct' },
+  ];
 
   function openCustomPopover() {
     if (!props.comSelected) return;
     const vp = workbench.viewport.value;
     draftWidth.value = vp.customWidth;
     draftWidthUnit.value = vp.widthUnit;
-    draftHeight.value = vp.customHeight === null ? '' : String(vp.customHeight);
+    draftHeight.value = vp.customHeight;
     draftHeightUnit.value = vp.heightUnit;
-    if (triggerBtn.value) {
-      const rect = triggerBtn.value.getBoundingClientRect();
+    if (triggerWrap.value) {
+      const rect = triggerWrap.value.getBoundingClientRect();
       popStyle.value = {
         position: 'fixed',
-        top: `${rect.bottom + 6}px`,
+        top: `${rect.bottom + 8}px`,
         right: `${Math.max(8, window.innerWidth - rect.right)}px`,
         zIndex: '2000',
       };
@@ -70,9 +85,10 @@
   }
 
   function applyCustomViewport() {
-    const hRaw = String(draftHeight.value ?? '').trim();
-    const w = Math.min(4096, Math.max(120, Number(draftWidth.value) || 640));
-    const h = hRaw === '' ? null : Math.min(4096, Math.max(80, Number(hRaw) || 80));
+    const wNum = Number(draftWidth.value);
+    const w = Math.min(4096, Math.max(120, Number.isFinite(wNum) ? wNum : 640));
+    const hNum = draftHeight.value === null || draftHeight.value === ('' as unknown) ? NaN : Number(draftHeight.value);
+    const h = Number.isFinite(hNum) && draftHeight.value !== null ? Math.min(4096, Math.max(80, hNum)) : null;
     workbench.setCustomViewport({
       customWidth: w,
       widthUnit: draftWidthUnit.value,
@@ -86,13 +102,6 @@
     customOpen.value = false;
     workbench.setViewportPreset(p);
   }
-
-  const customTriggerLabel = computed(() => {
-    const vp = workbench.viewport.value;
-    if (vp.preset === 'custom') return `${vp.customWidth}${vp.widthUnit}`;
-    const found = vpItems.find((i) => i.value === vp.preset);
-    return found ? found.label : 'PC';
-  });
 </script>
 
 <template>
@@ -102,150 +111,137 @@
       <span class="brand-sub">{{ t('demo-shell-tagline') }}</span>
     </RouterLink>
 
-    <div class="topbar-tools">
+    <div class="topbar-cells">
       <!-- 栏目模式 -->
-      <div class="tool-group" :title="t('demo-top-layout')">
-        <span class="group-label">{{ t('demo-top-layout') }}</span>
-        <div class="seg seg-success">
-          <button
-            v-for="it in layoutItems"
-            :key="it.value"
-            type="button"
-            class="seg-btn"
-            :class="{ active: workbench.layoutMode.value === it.value }"
-            :disabled="!comSelected"
-            :title="it.tip"
-            :data-testid="`layout-${it.value}`"
-            @click="workbench.setLayoutMode(it.value)">
-            <i :class="it.icon"></i>
-          </button>
-        </div>
+      <div class="tool-cell" data-testid="cell-layout" :title="t('demo-top-layout')">
+        <span class="cell-label">{{ t('demo-top-layout') }}</span>
+        <TiSwitcher
+          :value="workbench.layoutMode.value"
+          :options="layoutOptions"
+          defaultItemType="primary"
+          itemSize="s"
+          itemGap="none"
+          itemRadius="s"
+          :readonly="!comSelected"
+          @change="(v) => workbench.setLayoutMode(v === 'TB' || v === 'FU' ? v : 'LR')" />
       </div>
 
       <!-- 背景模式 -->
-      <div class="tool-group" :title="t('demo-top-bg')">
-        <span class="group-label">{{ t('demo-top-bg') }}</span>
-        <div class="seg">
-          <button
-            type="button"
-            class="seg-btn"
-            :class="{ active: workbench.background.value === 'filled' }"
-            :disabled="!comSelected"
-            :title="t('demo-top-bg-filled')"
-            data-testid="bg-filled"
-            @click="workbench.setBackground('filled')">
-            <i class="fas fa-square"></i>
-          </button>
-          <button
-            type="button"
-            class="seg-btn"
-            :class="{ active: workbench.background.value === 'transparent' }"
-            :disabled="!comSelected"
-            :title="t('demo-top-bg-transparent')"
-            data-testid="bg-transparent"
-            @click="workbench.setBackground('transparent')">
-            <i class="fas fa-chess-board"></i>
-          </button>
-        </div>
+      <div class="tool-cell" data-testid="cell-bg" :title="t('demo-top-bg')">
+        <span class="cell-label">{{ t('demo-top-bg') }}</span>
+        <TiSwitcher
+          :value="workbench.background.value"
+          :options="bgOptions"
+          defaultItemType="primary"
+          itemSize="s"
+          itemGap="none"
+          itemRadius="s"
+          :readonly="!comSelected"
+          @change="(v) => workbench.setBackground(v === 'transparent' ? 'transparent' : 'filled')" />
       </div>
 
       <!-- 设备尺寸 -->
-      <div class="tool-group" :title="t('demo-top-viewport')">
-        <span class="group-label">{{ t('demo-top-viewport') }}</span>
-        <div class="seg">
-          <button
-            v-for="vp in vpItems"
-            :key="vp.value"
-            type="button"
-            class="seg-btn vp-btn"
-            :class="{ active: workbench.viewport.value.preset === vp.value }"
-            :disabled="!comSelected"
-            :title="vp.label"
-            :data-testid="`vp-${vp.value}`"
-            @click="choosePreset(vp.value)">
-            <i :class="vp.icon"></i><span>{{ vp.label }}</span>
-          </button>
+      <div class="tool-cell cell-vp" data-testid="cell-viewport" :title="t('demo-top-viewport')">
+        <span class="cell-label">{{ t('demo-top-viewport') }}</span>
+        <div class="vp-control-row">
+          <TiSwitcher
+            :value="workbench.viewport.value.preset === 'custom' ? '' : workbench.viewport.value.preset"
+            :options="vpOptions"
+            defaultItemType="primary"
+            itemSize="s"
+            itemGap="none"
+            itemRadius="s"
+            :readonly="!comSelected"
+            @change="(v) => v && choosePreset(v as 'pc' | 'pad' | 'mobile')" />
+          <div ref="triggerWrap" class="vp-custom-wrap" data-testid="vp-custom-btn">
+            <TiButton
+              icon="fas-sliders-h"
+              :text="t('demo-top-vp-custom')"
+              boxFontSize="s"
+              boxPadding="t"
+              color="primary"
+              :disabled="!comSelected"
+              @click="customOpen ? (customOpen = false) : openCustomPopover()" />
+          </div>
         </div>
-        <button
-          ref="triggerBtn"
-          type="button"
-          class="vp-custom-trigger"
-          :class="{ active: workbench.viewport.value.preset === 'custom' }"
-          :disabled="!comSelected"
-          :title="t('demo-top-vp-custom')"
-          data-testid="vp-custom-btn"
-          @click="customOpen ? (customOpen = false) : openCustomPopover()">
-          <i class="fas fa-sliders-h"></i>
-          <span>{{ customTriggerLabel }}</span>
-        </button>
       </div>
 
       <!-- 颜色主题 -->
-      <div class="tool-group" :title="t('demo-top-theme')">
-        <span class="group-label">{{ t('demo-top-theme') }}</span>
-        <div class="seg">
-          <button
-            v-for="th in themeItems"
-            :key="th.value"
-            type="button"
-            class="seg-btn"
-            :class="{ active: themeColor === th.value }"
-            :title="th.value"
-            :data-testid="`theme-${th.value}`"
-            @click="setThemeColor(th.value)">
-            <i :class="th.icon"></i>
-          </button>
-        </div>
+      <div class="tool-cell" data-testid="cell-theme" :title="t('demo-top-theme')">
+        <span class="cell-label">{{ t('demo-top-theme') }}</span>
+        <TiSwitcher
+          :value="themeColor"
+          :options="themeOptions"
+          defaultItemType="primary"
+          itemSize="s"
+          itemGap="none"
+          itemRadius="s"
+          @change="onThemeSwitch" />
       </div>
 
-      <!-- 语言 -->
-      <div class="tool-group" :title="t('demo-top-lang')">
-        <i class="fas fa-globe lang-icon"></i>
-        <select
-          class="lang-select"
-          :value="lang"
-          aria-label="Language"
-          data-testid="lang-select"
-          @change="onLangChange">
-          <option v-for="l in DEMO_LANG_OPTIONS" :key="l" :value="l">
-            {{ l === 'zh-cn' ? '简体中文' : 'English' }}
-          </option>
-        </select>
+      <!-- 语言（TiDropTag） -->
+      <div class="tool-cell" data-testid="cell-lang" :title="t('demo-top-lang')">
+        <span class="cell-label">{{ t('demo-top-lang') }}</span>
+        <div class="lang-drop-wrap" data-testid="lang-drop">
+          <TiDropTag
+            :value="lang"
+            :options="langOptions"
+            tipListMinWidth="130px"
+            boxFontSize="s"
+            boxPadding="t"
+            @change="onLangChange" />
+        </div>
       </div>
     </div>
 
-    <!-- 自定义宽高弹层（Teleport 避免被布局 overflow 裁切） -->
+    <!-- 自定义宽高弹层 -->
     <Teleport to="body">
       <div v-if="customOpen" class="vp-pop-backdrop" @click="customOpen = false"></div>
-      <div
-        v-if="customOpen"
-        class="vp-custom-pop"
-        :style="popStyle"
-        data-testid="vp-custom-pop"
-        @keydown.enter="applyCustomViewport">
+      <div v-if="customOpen" class="vp-custom-pop" :style="popStyle" data-testid="vp-custom-pop">
         <div class="pop-title">{{ t('demo-top-vp-custom') }}</div>
-        <label class="pop-row">
-          <span>{{ t('demo-top-vp-width') }}</span>
-          <input v-model.number="draftWidth" type="number" min="120" max="4096" data-testid="vp-width-input" />
-          <select v-model="draftWidthUnit" data-testid="vp-width-unit">
-            <option value="px">px</option>
-            <option value="%">%</option>
-          </select>
-        </label>
-        <label class="pop-row">
-          <span>{{ t('demo-top-vp-height') }}</span>
-          <input v-model="draftHeight" type="number" min="80" max="4096" placeholder="auto" data-testid="vp-height-input" />
-          <select v-model="draftHeightUnit" data-testid="vp-height-unit">
-            <option value="px">px</option>
-            <option value="%">%</option>
-          </select>
-        </label>
+        <div class="pop-row">
+          <span class="pop-label">{{ t('demo-top-vp-width') }}</span>
+          <div class="pop-num" data-testid="vp-width-input">
+            <TiInputNum
+              :value="draftWidth"
+              boxFontSize="s"
+              @change="(v) => (draftWidth = Number(v) || 0)" />
+          </div>
+          <TiSwitcher
+            :value="draftWidthUnit"
+            :options="unitOptions"
+            defaultItemType="primary"
+            itemSize="s"
+            itemGap="none"
+            itemRadius="s"
+            @change="(v) => (draftWidthUnit = v === '%' ? '%' : 'px')" />
+        </div>
+        <div class="pop-row">
+          <span class="pop-label">{{ t('demo-top-vp-height') }}</span>
+          <div class="pop-num" data-testid="vp-height-input">
+            <TiInputNum
+              :value="draftHeight ?? undefined"
+              boxFontSize="s"
+              placeholder="auto"
+              @change="(v) => (draftHeight = v === null || v === undefined || v === '' ? null : Number(v))" />
+          </div>
+          <TiSwitcher
+            :value="draftHeightUnit"
+            :options="unitOptions"
+            defaultItemType="primary"
+            itemSize="s"
+            itemGap="none"
+            itemRadius="s"
+            @change="(v) => (draftHeightUnit = v === '%' ? '%' : 'px')" />
+        </div>
         <div class="pop-hint">{{ t('demo-top-vp-height-auto') }}</div>
         <div class="pop-actions">
-          <button type="button" class="btn-secondary" @click="customOpen = false">{{ t('demo-foot-close') }}</button>
-          <button type="button" class="btn-primary" data-testid="vp-apply" @click="applyCustomViewport">
-            {{ t('demo-top-vp-apply') }}
-          </button>
+          <div data-testid="vp-cancel">
+            <TiButton :text="t('demo-foot-close')" color="track" boxFontSize="s" boxPadding="t" @click="customOpen = false" />
+          </div>
+          <div data-testid="vp-apply">
+            <TiButton :text="t('demo-top-vp-apply')" color="primary" boxFontSize="s" boxPadding="t" @click="applyCustomViewport" />
+          </div>
         </div>
       </div>
     </Teleport>
@@ -255,153 +251,91 @@
 <style lang="scss">
   .demo-topbar {
     display: flex;
-    align-items: center;
+    align-items: stretch;
     justify-content: space-between;
     width: 100%;
     height: 100%;
-    padding: 0 12px;
+    padding: 0;
     box-sizing: border-box;
-    background-color: var(--ti-color-info-r);
-    color: var(--ti-color-info);
-    border-bottom: 1px solid var(--ti-color-info);
-    gap: 12px;
+    background-color: transparent;
+    color: var(--ti-color-body-f);
+    border-bottom: 1px solid var(--ti-color-border-thin);
 
     .brand {
       display: flex;
-      align-items: baseline;
-      gap: 10px;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 0 18px 0 14px;
       color: inherit;
       text-decoration: none;
       flex: 0 0 auto;
-      min-width: 0;
 
       .brand-title {
-        font-size: 20px;
+        font-size: 21px;
+        line-height: 1.15;
         font-weight: 800;
-        letter-spacing: 0.3px;
+        letter-spacing: 0.4px;
       }
       .brand-sub {
-        font-size: 12px;
+        font-size: 10px;
         opacity: 0.78;
         white-space: nowrap;
+        margin-top: 2px;
       }
     }
 
-    .topbar-tools {
+    .topbar-cells {
       display: flex;
-      align-items: center;
+      align-items: stretch;
       justify-content: flex-end;
-      gap: 12px;
       flex-wrap: nowrap;
       min-width: 0;
     }
 
-    .tool-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      flex: 0 0 auto;
-    }
-
-    .group-label {
-      font-size: 12px;
-      opacity: 0.85;
-      white-space: nowrap;
-    }
-
-    .seg {
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-      padding: 2px;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.42);
-      border: 1px solid rgba(0, 0, 0, 0.06);
-    }
-
-    .seg-btn {
-      display: inline-flex;
+    .tool-cell {
+      display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 4px;
-      min-width: 28px;
-      height: 26px;
-      padding: 0 7px;
-      border: 0;
-      border-radius: 4px;
-      background: transparent;
-      color: var(--ti-color-info);
-      font-size: 13px;
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s;
+      padding: 4px 14px;
+      border-left: 1px solid rgba(0, 0, 0, 0.13);
+      flex: 0 0 auto;
 
-      &:hover:not(:disabled) {
-        background: rgba(255, 255, 255, 0.65);
+      .cell-label {
+        font-size: 10px;
+        line-height: 1.2;
+        color: var(--ti-color-info);
+        opacity: 0.82;
+        white-space: nowrap;
       }
-      &.active,
-      &.active:hover:not(:disabled) {
-        background: var(--ti-color-info);
-        color: var(--ti-color-info-r);
-        font-weight: 600;
+
+      .vp-control-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
       }
-      &:disabled {
-        opacity: 0.4;
-        cursor: not-allowed;
+
+      .vp-custom-wrap .ti-button {
+        margin: 0;
       }
     }
 
-    .vp-btn span {
-      font-size: 12px;
+    /* 压缩顶栏里的 switcher 边框/内边距，让它在 64px 分栏里紧凑协调 */
+    .ti-switcher .sw-item {
+      min-height: 24px;
     }
 
-    .vp-custom-trigger {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      height: 28px;
-      padding: 0 8px;
-      font-size: 12px;
-      border-radius: 6px;
-      border: 1px solid rgba(0, 0, 0, 0.1);
-      background: rgba(255, 255, 255, 0.55);
-      color: var(--ti-color-info);
-      cursor: pointer;
-
-      &.active,
-      &.active:hover {
-        background: var(--ti-color-info);
-        color: var(--ti-color-info-r);
+    @media (max-width: 1440px) {
+      .tool-cell {
+        padding: 4px 8px;
       }
-      &:disabled {
-        opacity: 0.4;
-        cursor: not-allowed;
+      .brand {
+        padding: 0 10px;
       }
-    }
-
-    .lang-icon {
-      font-size: 14px;
-      opacity: 0.85;
-    }
-
-    .lang-select {
-      height: 28px;
-      padding: 0 6px;
-      border-radius: 6px;
-      border: 1px solid rgba(0, 0, 0, 0.1);
-      background: rgba(255, 255, 255, 0.8);
-      color: var(--ti-color-info);
-      font-size: 12px;
-      cursor: pointer;
-      outline: none;
-    }
-
-    @media (max-width: 1560px) {
-      .group-label,
       .brand-sub {
         display: none;
-      }
-      .topbar-tools {
-        gap: 8px;
       }
     }
   }
@@ -414,8 +348,8 @@
   }
 
   .vp-custom-pop {
-    width: 268px;
-    padding: 12px 14px;
+    width: 320px;
+    padding: 14px 16px;
     border-radius: 10px;
     background: var(--ti-color-card);
     color: var(--ti-color-body-f);
@@ -425,63 +359,35 @@
     .pop-title {
       font-weight: 700;
       font-size: 14px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .pop-row {
       display: flex;
       align-items: center;
-      gap: 6px;
-      margin-bottom: 8px;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .pop-label {
+      width: 38px;
+      flex: 0 0 auto;
       font-size: 12px;
-
-      > span {
-        width: 36px;
-        flex: 0 0 auto;
-      }
-      input {
-        flex: 1 1 auto;
-        min-width: 0;
-        width: 80px;
-        padding: 4px 6px;
-        border: 1px solid var(--ti-color-border);
-        border-radius: 4px;
-        background: var(--ti-color-body);
-        color: inherit;
-      }
-      select {
-        padding: 4px;
-        border: 1px solid var(--ti-color-border);
-        border-radius: 4px;
-        background: var(--ti-color-body);
-        color: inherit;
+    }
+    .pop-num {
+      flex: 1 1 auto;
+      min-width: 0;
+      .ti-input-box {
+        width: 100%;
       }
     }
     .pop-hint {
       font-size: 11px;
       color: var(--ti-color-track);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .pop-actions {
       display: flex;
       justify-content: flex-end;
       gap: 8px;
-
-      button {
-        padding: 4px 12px;
-        font-size: 12px;
-        border-radius: 5px;
-        border: 1px solid var(--ti-color-border);
-        cursor: pointer;
-      }
-      .btn-primary {
-        background: var(--ti-color-primary);
-        color: var(--ti-color-primary-r);
-        border-color: var(--ti-color-primary);
-      }
-      .btn-secondary {
-        background: transparent;
-        color: inherit;
-      }
     }
   }
 </style>

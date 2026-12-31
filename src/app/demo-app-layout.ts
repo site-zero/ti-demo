@@ -13,7 +13,7 @@ export function useDemoAppLayout(): LayoutGridProps {
     },
     layout: {
       gridTemplateColumns: '236px minmax(0, 1fr)',
-      gridTemplateRows: '48px minmax(0, 1fr) 32px',
+      gridTemplateRows: '64px minmax(0, 1fr) 32px',
       gap: '1px',
     },
     blocks: [
