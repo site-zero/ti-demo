@@ -32,7 +32,8 @@ export function buildNavItems(): NavItem[] {
       text: comInfo.text,
       label: comInfo.text || comInfo.name || '',
       race: comInfo.race,
-      group: resolveItemGroup({ name: comInfo.name || '', group: (comInfo as { group?: string }).group }),
+      // 注意 TiComImpl 会把缺省 group 兜底为 'basic'，非内置组必须通过名称白名单判定归入 demo 组
+      group: resolveItemGroup({ name: comInfo.name || '' }),
       tags: (comInfo as { tags?: string[] }).tags,
     });
   }

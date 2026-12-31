@@ -39,6 +39,13 @@ describe('event-format', () => {
     expect(big.fullLength).toBeGreaterThan(120);
   });
 
+  it('payload 为 undefined / null 时摘要与详情都不抛错', () => {
+    expect(formatPayloadDetail(undefined)).toBe('undefined');
+    expect(formatPayloadDetail(null)).toBe('null');
+    expect(() => summarizePayload(undefined)).not.toThrow();
+    expect(() => summarizePayload(null)).not.toThrow();
+  });
+
   it('多行格式化被压缩成单行摘要', () => {
     const s = summarizePayload({ a: 1, b: [1, 2, 3] });
     expect(s.text).not.toContain('\n');

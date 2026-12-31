@@ -58,7 +58,8 @@ export function toSerializable(value: unknown, seen: WeakSet<object> = new WeakS
 /** 格式化完整 payload（JSON5、带缩进），保证极端对象也不抛错。 */
 export function formatPayloadDetail(payload: unknown): string {
   try {
-    return JSON5.stringify(toSerializable(payload), null, 2);
+    const out = JSON5.stringify(toSerializable(payload), null, 2);
+    return typeof out === 'string' ? out : String(out ?? payload ?? 'undefined');
   } catch {
     return String(payload);
   }

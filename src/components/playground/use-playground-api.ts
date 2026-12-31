@@ -1,7 +1,5 @@
 import {
   BUS_KEY,
-  EmitAdaptor,
-  EmitAdaptorEvent,
   I18n,
   StrOptionItem,
   TiAppBus,
@@ -48,12 +46,8 @@ export function usePlaygroundApi(props: PlaygroundProps) {
     }
   }
 
-  function dispatchEvent(fallbackName: string, event: EmitAdaptorEvent | unknown) {
-    const ev = (event ?? {}) as { eventName?: string; data?: unknown };
-    const eventName = ev.eventName || fallbackName;
-    const payload = ev.data;
-
-    // 1. 记录到底栏事件中心（只收当前演示控件的事件，天然排除总线内部消息）
+  function handleLiveEvent(eventName: string, payload: unknown) {
+    // 1. 记录到底栏事件中心（只收当前演示组件 emit 的消息，不含总线内部消息）
     eventLog.record(props.comType, eventName, payload);
     // 2. 保持原有总线广播行为
     bus?.emit(eventName, payload);
@@ -62,18 +56,6 @@ export function usePlaygroundApi(props: PlaygroundProps) {
     if (nextConf !== undefined) {
       setConfig(nextConf);
     }
-  }
-
-  function getLiveEventHandlers() {
-    const handlers: Record<string, EmitAdaptor> = {};
-    const names = new Set<string>([
-      ..._.keys(comInfo.value.exampleModel ?? { change: 'value' }),
-      ...(comInfo.value.events || []),
-    ]);
-    for (const name of names) {
-      handlers[name] = (event: EmitAdaptorEvent) => dispatchEvent(name, event);
-    }
-    return handlers;
   }
 
   function getExampleOptions() {
@@ -129,7 +111,7 @@ export function usePlaygroundApi(props: PlaygroundProps) {
     comInfo,
     exampleName,
     onComConfChange,
-    getLiveEventHandlers,
+    handleLiveEvent,
     getExampleOptions,
     getMainStyle,
     getRaceAlignStyle,

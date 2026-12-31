@@ -1,4 +1,5 @@
 import { LayoutSchema, Vars } from '@site0/tijs';
+import { DEMO_STAGE_COM_TYPE } from '../index';
 import { PlaygroundProps } from './playground-types';
 import { PlaygroundApi } from './use-playground-api';
 
@@ -24,9 +25,12 @@ export function buildPlaygroundSchema(props: PlaygroundProps, api: PlaygroundApi
       },
     },
     live: {
-      comType: props.comType,
-      comConf: api.configVar.value,
-      events: api.getLiveEventHandlers(),
+      comType: DEMO_STAGE_COM_TYPE,
+      comConf: {
+        targetType: props.comType,
+        targetConf: api.configVar.value,
+        onEvent: api.handleLiveEvent,
+      },
     },
     conf: {
       comType: 'HmEditCom',

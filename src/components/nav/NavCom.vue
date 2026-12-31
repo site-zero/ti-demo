@@ -4,6 +4,7 @@
   import { useDemoI18n } from '../../app/use-demo-i18n';
   import { buildNavItems, groupNavItemsByRace, NavItem } from './build-nav-items';
   import { filterNavItems, groupsForMode, isGroupValidForMode } from './nav-filter';
+  import './nav.scss';
   //-----------------------------------------------------
   const props = defineProps<{
     current?: string;

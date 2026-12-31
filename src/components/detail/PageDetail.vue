@@ -1,5 +1,8 @@
 <script setup lang="ts">
   import { I18n, TiIcon, tiGetComponent } from '@site0/tijs';
+  import { COM_GROUP_OF_COM_TYPE } from '@site0/tijs/meta';
+  import { DEMO_GROUP } from '../nav/nav-filter';
+  import { collectComponentEventNames } from '../playground/event-names';
   import { computed } from 'vue';
   import { useDemoI18n } from '../../app/use-demo-i18n';
   import Playground from '../playground/Playground.vue';
@@ -12,7 +15,7 @@
   const { lang, t } = useDemoI18n();
 
   const CurrentCom = computed(() => tiGetComponent(props.comType));
-  const ComEvents = computed(() => CurrentCom.value?.events || []);
+  const ComEvents = computed(() => (CurrentCom.value ? collectComponentEventNames(CurrentCom.value) : []));
 
   const DisplayTitle = computed(() => {
     void lang.value;
@@ -20,7 +23,7 @@
     if (!com) return props.comType;
     return com.text ? I18n.text(com.text) : com.name || props.comType;
   });
-  const ComGroup = computed(() => (CurrentCom.value as unknown as { group?: string } | undefined)?.group);
+  const ComGroup = computed(() => COM_GROUP_OF_COM_TYPE[props.comType] || DEMO_GROUP);
 </script>
 
 <template>

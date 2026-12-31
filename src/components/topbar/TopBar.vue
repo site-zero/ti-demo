@@ -18,21 +18,21 @@
   const workbench = useDemoWorkbench();
 
   const layoutItems = [
-    { value: 'LR', icon: 'fas-table-columns', tip: 'LR · 左右分栏' },
-    { value: 'TB', icon: 'zmdi-view-agenda', tip: 'TB · 上下分栏' },
-    { value: 'FU', icon: 'zmdi-view-carousel', tip: 'FU · 全屏预览' },
+    { value: 'LR', icon: 'fas fa-table-columns', tip: 'LR · 左右分栏' },
+    { value: 'TB', icon: 'fas fa-grip-lines', tip: 'TB · 上下分栏' },
+    { value: 'FU', icon: 'fas fa-expand', tip: 'FU · 全屏预览' },
   ] as const;
 
   const themeItems: { value: DemoThemeColor; icon: string }[] = [
-    { value: 'light', icon: 'fas-sun' },
-    { value: 'dark', icon: 'fas-moon' },
-    { value: 'auto-color-mode', icon: 'fas-cloud-sun' },
+    { value: 'light', icon: 'fas fa-sun' },
+    { value: 'dark', icon: 'fas fa-moon' },
+    { value: 'auto-color-mode', icon: 'fas fa-cloud-sun' },
   ];
 
   const vpItems: { value: Exclude<ViewportPreset, 'custom'>; icon: string; label: string }[] = [
-    { value: 'pc', icon: 'fas-desktop', label: 'PC' },
-    { value: 'pad', icon: 'fas-tablet-screen-button', label: 'Pad' },
-    { value: 'mobile', icon: 'fas-mobile-screen', label: '手机' },
+    { value: 'pc', icon: 'fas fa-desktop', label: 'PC' },
+    { value: 'pad', icon: 'fas fa-tablet-screen-button', label: 'Pad' },
+    { value: 'mobile', icon: 'fas fa-mobile-screen', label: '手机' },
   ];
 
   function onLangChange(e: Event) {
@@ -70,8 +70,9 @@
   }
 
   function applyCustomViewport() {
+    const hRaw = String(draftHeight.value ?? '').trim();
     const w = Math.min(4096, Math.max(120, Number(draftWidth.value) || 640));
-    const h = draftHeight.value.trim() === '' ? null : Math.min(4096, Math.max(80, Number(draftHeight.value) || 80));
+    const h = hRaw === '' ? null : Math.min(4096, Math.max(80, Number(hRaw) || 80));
     workbench.setCustomViewport({
       customWidth: w,
       widthUnit: draftWidthUnit.value,
@@ -133,7 +134,7 @@
             :title="t('demo-top-bg-filled')"
             data-testid="bg-filled"
             @click="workbench.setBackground('filled')">
-            <i class="fas fa-fill"></i>
+            <i class="fas fa-square"></i>
           </button>
           <button
             type="button"
@@ -174,7 +175,7 @@
           :title="t('demo-top-vp-custom')"
           data-testid="vp-custom-btn"
           @click="customOpen ? (customOpen = false) : openCustomPopover()">
-          <i class="fas fa-sliders"></i>
+          <i class="fas fa-sliders-h"></i>
           <span>{{ customTriggerLabel }}</span>
         </button>
       </div>
@@ -337,7 +338,8 @@
       &:hover:not(:disabled) {
         background: rgba(255, 255, 255, 0.65);
       }
-      &.active {
+      &.active,
+      &.active:hover:not(:disabled) {
         background: var(--ti-color-info);
         color: var(--ti-color-info-r);
         font-weight: 600;
@@ -365,7 +367,8 @@
       color: var(--ti-color-info);
       cursor: pointer;
 
-      &.active {
+      &.active,
+      &.active:hover {
         background: var(--ti-color-info);
         color: var(--ti-color-info-r);
       }
