@@ -1,52 +1,57 @@
-import { TiComInfo, TiComRace, tiFindComponents } from "@site0/tijs";
-import _ from "lodash";
-import { Ref } from "vue";
-//-----------------------------------------------------
-export interface NavItem extends TiComInfo {
+import { TiComRace, tiFindComponents } from '@site0/tijs';
+import _ from 'lodash';
+import { Ref } from 'vue';
+import { DEMO_GROUP, resolveItemGroup } from './nav-filter';
+
+export interface NavItem {
+  name: string;
   icon: string;
   href: string;
+  text?: string;
+  race: TiComRace | string;
+  group?: string;
+  tags?: string[];
 }
-//-----------------------------------------------------
+
 export type NavItemGroup = {
-  race: TiComRace;
+  race: TiComRace | string;
   text: string;
   items: NavItem[];
 };
-//-----------------------------------------------------
-export function buildNavItemGroups(_com_count: Ref<number>) {
-  const allComs = _.cloneDeep(tiFindComponents());
-  // 准备归纳
-  let itemMap = {} as {
-    [k: string]: NavItem[];
-  };
 
-  // 归纳
-  _com_count.value = 0;
-  for (let comInfo of allComs) {
-    if (comInfo.asInner || comInfo.race === TiComRace.INNER) {
-      continue;
-    }
-    _com_count.value += 1;
-    let it: NavItem = {
-      ...comInfo,
+/** 构建基础导航条目（不 cloneDeep 组件 SFC 实例，仅抽取展示所需字段） */
+export function buildNavItems(): NavItem[] {
+  const items: NavItem[] = [];
+  for (const comInfo of tiFindComponents()) {
+    if (comInfo.asInner || comInfo.race === TiComRace.INNER) continue;
+    items.push({
+      name: comInfo.name || '',
+      icon: comInfo.icon || 'fas-question',
       href: `/${comInfo.name}`,
-    };
-    let items = itemMap[it.race];
-    if (!items) {
-      items = [];
-      itemMap[it.race] = items;
-    }
-    items.push(it);
-  }
-
-  // 输出列表
-  let groups: NavItemGroup[] = [];
-  _.forEach(itemMap, (items, race) => {
-    groups.push({
-      race: race as TiComRace,
-      text: race,
-      items: _.sortBy(items, "name"),
+      text: comInfo.text,
+      race: comInfo.race,
+      group: resolveItemGroup({ name: comInfo.name || '', group: (comInfo as { group?: string }).group }),
+      tags: (comInfo as { tags?: string[] }).tags,
     });
-  });
-  return groups.reverse();
+  }
+  return _.sortBy(items, 'name');
+}
+
+/** 按 race 归类（保持原有展示习惯，INPUT/VIEW 等） */
+export function groupNavItemsByRace(items: NavItem[]): NavItemGroup[] {
+  const itemMap: Record<string, NavItem[]> = {};
+  for (const it of items) {
+    const key = String(it.race || DEMO_GROUP);
+    (itemMap[key] ||= []).push(it);
+  }
+  return Object.entries(itemMap)
+    .map(([race, list]) => ({ race: race as TiComRace, text: race, items: list }))
+    .reverse();
+}
+
+/** 兼容旧签名的纯构建函数（静态分组，不带过滤） */
+export function buildNavItemGroups(_com_count?: Ref<number>) {
+  const items = buildNavItems();
+  if (_com_count) _com_count.value = items.length;
+  return groupNavItemsByRace(items);
 }

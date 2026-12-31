@@ -1,5 +1,6 @@
-export type PlaygroundLayoutMode = 'LR' | 'TB' | 'FU';
-export type PlaygroundBackground = 'transparent' | 'filled';
+import type { PlaygroundBackground, PlaygroundLayoutMode } from '../../app/use-demo-workbench';
+
+export type { PlaygroundBackground, PlaygroundLayoutMode };
 
 export type PlaygroundProps = {
   comType: string;
