@@ -31,6 +31,19 @@ describe('nav-filter', () => {
     expect(byLabel.map((i) => i.name)).toEqual(['TiInputDate']);
   });
 
+  it('中文界面下仍能搜英文名称，且支持 tags 搜索', () => {
+    const items = [
+      { name: 'TiInputColor', label: '颜色框', enLabel: 'Color Input', zhLabel: '颜色框', tags: ['scaffold'] },
+      { name: 'TiTreeTable', label: '树状表格', enLabel: 'Tree Table', zhLabel: '树状表格', tags: ['ing'] },
+    ];
+    expect(filterNavItems(items, { keyword: 'color', mode: '', group: '' }).map((i) => i.name)).toEqual(['TiInputColor']);
+    expect(filterNavItems(items, { keyword: '颜色', mode: '', group: '' }).map((i) => i.name)).toEqual(['TiInputColor']);
+    expect(filterNavItems(items, { keyword: 'scaffold', mode: '', group: '' }).map((i) => i.name)).toEqual([
+      'TiInputColor',
+    ]);
+    expect(filterNavItems(items, { keyword: 'ING', mode: '', group: '' }).map((i) => i.name)).toEqual(['TiTreeTable']);
+  });
+
   it('mode 过滤只保留该 mode 下的内置 group，Demo 组件在未指定 group 时仍显示', () => {
     const site = filterNavItems(sample, { keyword: '', mode: 'site', group: '' });
     expect(site.map((i) => i.name)).toEqual(['TiButton', 'DemoModal']);

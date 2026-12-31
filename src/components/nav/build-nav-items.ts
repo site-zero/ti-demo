@@ -9,6 +9,8 @@ export interface NavItem {
   href: string;
   text?: string;
   label: string;
+  enLabel?: string;
+  zhLabel?: string;
   race: TiComRace | string;
   group?: string;
   tags?: string[];
@@ -25,12 +27,18 @@ export function buildNavItems(): NavItem[] {
   const items: NavItem[] = [];
   for (const comInfo of tiFindComponents()) {
     if (comInfo.asInner || comInfo.race === TiComRace.INNER) continue;
+    const i18nKey = /^i18n:(.+)$/.exec(comInfo.text || '')?.[1];
+    const enLabel = (i18nKey && (comInfo.i18n?.en_us?.[i18nKey] as string | undefined)) || comInfo.text || '';
+    const zhLabel =
+      (i18nKey && ((comInfo.i18n?.zh_cn?.[i18nKey] as string | undefined) || (comInfo.i18n?.zh_hk?.[i18nKey] as string | undefined))) || '';
     items.push({
       name: comInfo.name || '',
       icon: comInfo.icon || 'fas-question',
       href: `/${comInfo.name}`,
       text: comInfo.text,
       label: comInfo.text || comInfo.name || '',
+      enLabel,
+      zhLabel,
       race: comInfo.race,
       // 注意 TiComImpl 会把缺省 group 兜底为 'basic'，非内置组必须通过名称白名单判定归入 demo 组
       group: resolveItemGroup({ name: comInfo.name || '' }),

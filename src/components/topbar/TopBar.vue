@@ -1,11 +1,14 @@
 <script setup lang="ts">
-  import { TiButton, TiDropTag, TiIcon, TiInputNum, TiSwitcher } from '@site0/tijs';
+  import { I18n, TiButton, TiDropTag, TiIcon, TiInputNum, TiSwitcher, tiGetComponent } from '@site0/tijs';
+  import { COM_GROUP_OF_COM_TYPE } from '@site0/tijs/meta';
   import { computed, ref } from 'vue';
-  import { RouterLink } from 'vue-router';
+  import { RouterLink, useRoute } from 'vue-router';
   import { useDemoI18n } from '../../app/use-demo-i18n';
   import { DemoThemeColor, useDemoTheme } from '../../app/use-demo-theme';
   import { DimensionUnit, ViewportPreset, useDemoWorkbench } from '../../app/use-demo-workbench';
   import { DD_LANG } from '../../support/dd-lang';
+  import { DEMO_GROUP } from '../nav/nav-filter';
+  import { collectComponentEventNames } from '../playground/event-names';
 
   const props = defineProps<{
     comSelected: boolean;
@@ -14,6 +17,25 @@
   const { t, lang, setLang } = useDemoI18n();
   const { themeColor, setThemeColor } = useDemoTheme();
   const workbench = useDemoWorkbench();
+  const route = useRoute();
+
+  // 顶栏展示的当前控件标题与分组徽章
+  const currentComType = computed(() => {
+    const p = route.params.comType;
+    return typeof p === 'string' && p ? p : '';
+  });
+  const CurrentCom = computed(() => (currentComType.value ? tiGetComponent(currentComType.value) : undefined));
+  const DisplayTitle = computed(() => {
+    void lang.value;
+    const com = CurrentCom.value as unknown as { text?: string; name?: string } | undefined;
+    if (!com) return currentComType.value;
+    return com.text ? I18n.text(com.text) : com.name || currentComType.value;
+  });
+  const ComGroup = computed(() =>
+    currentComType.value ? COM_GROUP_OF_COM_TYPE[currentComType.value] || DEMO_GROUP : '',
+  );
+  const ComEvents = computed(() => (CurrentCom.value ? collectComponentEventNames(CurrentCom.value) : []));
+  const ComTags = computed(() => (CurrentCom.value?.tags || []).filter(Boolean));
 
   // 统一使用 TiSwitcher（选项 icon 用 TiIcon 认识的 fas-* 格式）
   const layoutOptions = [
@@ -110,6 +132,22 @@
       <span class="brand-title">TiJS</span>
       <span class="brand-sub">{{ t('demo-shell-tagline') }}</span>
     </RouterLink>
+
+    <div v-if="CurrentCom" class="com-info">
+      <div class="com-heading" data-testid="topbar-com-heading">
+        <TiIcon v-if="CurrentCom.icon" :value="CurrentCom.icon" class="s32" />
+        <span class="com-title">{{ currentComType }}</span>
+        <span class="com-label">{{ DisplayTitle }}</span>
+        <em v-if="ComGroup" class="group-badge">{{ ComGroup }}</em>
+        <em v-for="tg in ComTags" :key="tg" class="tag-badge" :class="`tag-${tg}`">{{ tg }}</em>
+      </div>
+      <div v-if="ComEvents.length > 0" class="com-events" data-testid="topbar-com-events">
+        <span v-for="enm in ComEvents" :key="enm" class="event-pill">
+          <i class="fa-solid fa-bolt"></i>
+          <span>{{ enm }}</span>
+        </span>
+      </div>
+    </div>
 
     <div class="topbar-cells">
       <!-- 栏目模式 -->
@@ -289,7 +327,107 @@
       }
     }
 
+    .com-info {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      padding: 0 14px 0 12px;
+      border-left: 1px solid var(--ti-color-info-r);
+      overflow: hidden;
+    }
+
+    .com-heading {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow: hidden;
+
+      .ti-icon {
+        color: var(--ti-color-info);
+        width: 40px;
+        min-width: 40px;
+        height: 32px;
+        font-size: 28px;
+        flex: 0 0 40px;
+        overflow: visible;
+
+        > .part-main {
+          width: 100%;
+          overflow: visible;
+        }
+      }
+      .com-title {
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--ti-color-info);
+        white-space: nowrap;
+      }
+      .com-label {
+        font-size: 13px;
+        color: var(--ti-color-info);
+        opacity: 0.78;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .group-badge,
+      .tag-badge {
+        flex: 0 0 auto;
+        font-style: normal;
+        font-size: 10px;
+        line-height: 1.5;
+        font-weight: 500;
+        padding: 0 8px;
+        border-radius: 10px;
+        background: var(--ti-color-info-r);
+        color: var(--ti-color-info);
+      }
+      .tag-badge {
+        &.tag-ing {
+          background: var(--ti-color-warn-r);
+          color: var(--ti-color-warn);
+        }
+        &.tag-scaffold {
+          background: var(--ti-color-track);
+          color: var(--ti-color-track-r);
+        }
+      }
+    }
+
+    .com-events {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: thin;
+      white-space: nowrap;
+
+      .event-pill {
+        display: inline-flex;
+        align-items: center;
+        flex: 0 0 auto;
+        font-size: 10px;
+        color: var(--ti-color-success-r);
+        background-color: var(--ti-color-success);
+        padding: 0 6px;
+        line-height: 17px;
+        border-radius: 9px;
+
+        > i {
+          font-size: 9px;
+          margin-right: 3px;
+        }
+      }
+    }
+
     .topbar-cells {
+      margin-left: auto;
       display: flex;
       align-items: stretch;
       justify-content: flex-end;
@@ -316,7 +454,7 @@
       }
 
       .cell-label {
-        font-size: 10px;
+        font-size: 9px;
         line-height: 1.2;
         color: var(--ti-color-info);
         opacity: 0.82;

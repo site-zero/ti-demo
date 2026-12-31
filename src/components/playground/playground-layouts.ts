@@ -18,6 +18,8 @@ export function buildStageStyles(
     display: 'flex',
     overflow: 'auto',
     position: 'relative',
+    minHeight: '0',
+    minWidth: '0',
     padding: isFullCanvas ? '4px' : '24px',
   };
   if (!isFullCanvas) {
@@ -30,9 +32,22 @@ export function buildStageStyles(
     }
     // 设备机身外框：手机厚框大圆角、平板略薄框小圆角，自定义走通用设备框
     if (viewport.preset === 'mobile') {
+      // mobile 保持 9:19.5 瘦长高宽比，随容器内容区等比缩放
+      bodyStyle.containerType = 'size';
+      mainStyle.width = 'min(100cqw, 100cqh * 9 / 19.5)';
+      mainStyle.height = 'auto';
+      mainStyle.maxHeight = '100%';
+      mainStyle.aspectRatio = '9 / 19.5';
       mainStyle.border = '7px solid #2f343c';
       mainStyle.borderRadius = '26px';
     } else if (viewport.preset === 'pad') {
+      // pad 保持 4:3 横屏宽高比等比缩放：宽不超过内容区宽、高不超过内容区高，最小宽度 320px
+      bodyStyle.containerType = 'size';
+      mainStyle.width = 'min(100cqw, 100cqh * 4 / 3)';
+      mainStyle.height = 'auto';
+      mainStyle.minWidth = '320px';
+      mainStyle.maxHeight = '100%';
+      mainStyle.aspectRatio = '4 / 3';
       mainStyle.border = '5px solid #2f343c';
       mainStyle.borderRadius = '18px';
     } else {
@@ -132,7 +147,7 @@ export function buildPlaygroundLayout(
   return {
     ...base,
     keepSizes: 'local: Demo-Playground-Layout-Sizes-LR',
-    layout: { gridTemplateColumns: 'minmax(0, 50%) minmax(0, 1fr)', gridTemplateRows: 'auto minmax(0, 1fr)' },
+    layout: { gridTemplateColumns: 'minmax(0, 63.84%) minmax(0, 35.53%)', gridTemplateRows: 'auto minmax(0, 1fr)' },
     blocks: [_tabsRow(), live, { type: 'block', name: 'conf', overflowMode: 'cover' }],
   };
 }

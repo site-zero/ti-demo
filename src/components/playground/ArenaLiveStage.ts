@@ -1,5 +1,31 @@
-import { Vars, tiCheckComponent } from '@site0/tijs';
+import { TiComRace, Vars, tiCheckComponent } from '@site0/tijs';
 import { PropType, defineComponent, h } from 'vue';
+
+/**
+ * 各 race 在预览视口内的默认 liveStyle（作用于内嵌包裹盒 .play-live-box）。
+ * 组件 meta 自带的 liveStyle 会按属性覆盖这里的默认值。
+ */
+export function getDefaultLiveStyleByRace(race: string | undefined): Vars {
+  switch (race) {
+    case TiComRace.INPUT:
+      // 输入框类自身常无固有宽度，给一个居中的弹性宽度盒；紧凑小控件由 meta liveStyle 或内联宽度收缩
+      return { width: '80%', minWidth: '200px', maxWidth: '480px', boxSizing: 'border-box' };
+    case TiComRace.ACTION:
+      return { width: '80%', minWidth: '160px', maxWidth: '480px', boxSizing: 'border-box' };
+    case TiComRace.TILE:
+      // 图标/标签等小片控件有固有尺寸，宽度自适应并由外层 flex 居中；需要铺满的控件在 meta 里声明 width/height
+      return { maxWidth: '100%', maxHeight: '100%', boxSizing: 'border-box' };
+    case TiComRace.VIEW:
+    case TiComRace.EDIT:
+    case TiComRace.SHELF:
+      // 大视图 / 编辑器 / 布局容器默认占满视口内容区，meta 的 maxWidth 等可覆盖宽度并由外层居中
+      return { width: '100%', height: '100%', boxSizing: 'border-box' };
+    case TiComRace.PLAY:
+      return { width: '100%', height: '100%', boxSizing: 'border-box' };
+    default:
+      return { maxWidth: '100%', boxSizing: 'border-box' };
+  }
+}
 
 /**
  * 演示控件捕获舞台：
@@ -24,7 +50,25 @@ export const ArenaLiveStage = defineComponent({
     const handlerCache = new Map<string, (...args: unknown[]) => void>();
 
     return () => {
-      const targetCom = tiCheckComponent(props.targetType).com;
+      const targetInfo = tiCheckComponent(props.targetType);
+      const targetCom = targetInfo.com;
+
+      // 外层 .play-live-con：铺满视口 main，并负责把内嵌盒居中
+      const liveConStyle: Vars = {
+        width: '100%',
+        height: '100%',
+        position: 'relative',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        boxSizing: 'border-box',
+      };
+      // 内层 .play-live-box：race 默认 liveStyle 打底，meta liveStyle 按属性覆盖
+      const liveBoxStyle: Vars = {
+        ...getDefaultLiveStyleByRace(targetInfo.race),
+        ...((targetInfo.liveStyle as Vars | undefined) || {}),
+      };
+
       const baseProps: Record<string, unknown> = { ...props.targetConf };
 
       const vnodeProps = new Proxy(baseProps, {
@@ -62,7 +106,9 @@ export const ArenaLiveStage = defineComponent({
         },
       });
 
-      return h(targetCom as never, vnodeProps);
+      return h('div', { class: 'play-live-con', style: liveConStyle }, [
+        h('div', { class: 'play-live-box', style: liveBoxStyle }, [h(targetCom as never, vnodeProps)]),
+      ]);
     };
   },
 });

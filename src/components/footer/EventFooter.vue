@@ -106,9 +106,9 @@
     width: 100%;
     height: 100%;
     position: relative;
-    font-size: 11px;
+    font-size: 10px;
     font-family: var(--ti-font-fixed, Consolas, Menlo, monospace);
-    background: var(--ti-color-bar);
+    background: var(--ti-color-body);
     color: var(--ti-color-body-f);
     border-top: 1px solid var(--ti-color-border-thin);
 
@@ -175,7 +175,8 @@
         border-radius: 4px;
         background: transparent;
         color: inherit;
-        font-size: 11px;
+        font-family: inherit;
+        font-size: 10px;
         cursor: pointer;
 
         &:hover,

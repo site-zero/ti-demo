@@ -152,6 +152,34 @@ nav.demo-nav {
           opacity: 1;
         }
       }
+
+      &.is-ing {
+        > a {
+          .nav-icon,
+          > span {
+            color: var(--ti-color-warn);
+          }
+          &:hover {
+            background-color: var(--ti-color-warn-r);
+          }
+        }
+        &.is-current > a {
+          background-color: var(--ti-color-warn-r);
+          .nav-icon,
+          > span {
+            color: var(--ti-color-warn);
+          }
+        }
+      }
+
+      &.is-scaffold {
+        > a {
+          .nav-icon,
+          > span {
+            color: var(--ti-color-track);
+          }
+        }
+      }
     }
 
     .nav-empty {

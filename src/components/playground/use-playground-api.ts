@@ -86,17 +86,16 @@ export function usePlaygroundApi(props: PlaygroundProps) {
       : {};
   }
 
-  /** main 元素样式：叠加画布尺寸与居中规则，覆盖旧的 maxWidth:500px 限制 */
+  /** main 元素样式：只负责视口画布尺寸与定位（liveStyle 由 .play-live-box 承担，居中由 .play-live-con 负责） */
   function getMainStyle(size: { width: string; height: string }): Record<string, unknown> {
     return {
-      ...getRaceAlignStyle(),
-      ...(comInfo.value.liveStyle || {}),
       width: size.width,
       maxWidth: 'none',
       minWidth: '0',
       height: size.height,
       margin: 'auto',
       flex: '0 0 auto',
+      display: 'block',
       boxSizing: 'border-box',
     };
   }

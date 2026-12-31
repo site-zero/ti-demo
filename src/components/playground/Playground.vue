@@ -33,6 +33,14 @@
   @use '@site0/tijs/sass/_all.scss' as *;
 
   .demo-playground {
+    /* 打通 min-height:0 约束链，避免长内容把控件块和 grid 行撑出 arena */
+    .grid-item,
+    .grid-item-con,
+    .ti-block {
+      min-height: 0;
+      min-width: 0;
+    }
+
     /* 透明背景时给预览舞台铺 Photoshop 风格的灰白棋盘格（不被外层内联底色或内层白底遮挡） */
     .ti-block > .demo-arena-stage-body.block-main-body-wrapper.as-transparent {
       @include bg-chessboard($sz: 16px, $color: #d2d6dc, $bg: #ffffff);

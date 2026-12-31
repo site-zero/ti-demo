@@ -15,6 +15,7 @@
   const { lang, t } = useDemoI18n();
 
   const keyword = ref('');
+  const searchComposing = ref(false);
   const modeFilter = ref('');
   const groupFilter = ref('');
 
@@ -43,10 +44,21 @@
     groupFilter.value = !val || val === ALL_VALUE ? '' : String(val);
   }
 
-  // TiInput 搜索：@input 捕获冒泡的原生键盘输入实现即时过滤，@change 接住清除/失焦提交
+  // TiInput 搜索：用冒泡的原生 input + compositionstart/end 支持中文输入法即时过滤，不依赖 keydown/keyup
   function onSearchInputEvent(e: Event) {
+    if (searchComposing.value || (e as InputEvent).isComposing) return;
     const target = e.target as HTMLInputElement | null;
     if (target && typeof target.value === 'string' && target.value !== keyword.value) {
+      keyword.value = target.value;
+    }
+  }
+  function onSearchCompositionStart() {
+    searchComposing.value = true;
+  }
+  function onSearchCompositionEnd(e: CompositionEvent) {
+    searchComposing.value = false;
+    const target = e.target as HTMLInputElement | null;
+    if (target && typeof target.value === 'string') {
       keyword.value = target.value;
     }
   }
@@ -122,7 +134,11 @@
           :value="keyword"
           :placeholder="t('demo-nav-search')"
           boxFontSize="s"
-          v-on="{ input: onSearchInputEvent }"
+          v-on="{
+            input: onSearchInputEvent,
+            compositionstart: onSearchCompositionStart,
+            compositionend: onSearchCompositionEnd,
+          }"
           @change="onSearchChange" />
       </div>
       <div class="select-grid">
@@ -133,6 +149,7 @@
             :value="modeDropValue"
             :options="modeDropOptions"
             boxFontSize="s"
+            tipListMinWidth="160px"
             @change="onModeChange" />
         </div>
         <div class="filter-field">
@@ -142,6 +159,7 @@
             :value="groupDropValue"
             :options="groupDropOptions"
             boxFontSize="s"
+            tipListMinWidth="160px"
             @change="onGroupChange" />
         </div>
       </div>

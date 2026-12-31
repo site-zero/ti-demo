@@ -15,6 +15,10 @@ export interface NavFilterableItem {
   name: string;
   /** 用于展示的文本（已解析 i18n 或原文） */
   label: string;
+  /** 英文名与中文名（用于跨语言关键字搜索） */
+  enLabel?: string;
+  zhLabel?: string;
+  tags?: string[];
   group?: string;
 }
 
@@ -44,7 +48,7 @@ export function isGroupValidForMode(mode: string, group: string): boolean {
 
 /**
  * 纯导航过滤（关键字 / mode / group 三者 AND）：
- * - 关键字：忽略大小写匹配注册名或已解析显示名；
+ * - 关键字：忽略大小写匹配控件名、中文名、英文名、已解析显示名或 tags；
  * - mode：对内置 group 限定在 mode_map[mode] 内；demo 虚拟组不受 mode 排除；
  * - group：指定具体 group 时精确匹配（因此 demo 组只在 group='' 时出现）。
  */
@@ -56,9 +60,11 @@ export function filterNavItems<T extends NavFilterableItem>(items: readonly T[],
   return items.filter((item) => {
     const group = resolveItemGroup(item);
     if (kw) {
-      const inName = item.name.toLowerCase().includes(kw);
-      const inLabel = (item.label || '').toLowerCase().includes(kw);
-      if (!inName && !inLabel) return false;
+      const hitText = [item.name, item.label, item.enLabel || '', item.zhLabel || ''].some((s) =>
+        s.toLowerCase().includes(kw),
+      );
+      const hitTag = (item.tags || []).some((t) => t.toLowerCase().includes(kw));
+      if (!hitText && !hitTag) return false;
     }
     if (!modeAll && group !== DEMO_GROUP && !modeGroups.includes(group as ComGroup)) {
       return false;
