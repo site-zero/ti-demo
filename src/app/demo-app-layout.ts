@@ -12,13 +12,14 @@ export function useDemoAppLayout(): LayoutGridProps {
       backgroundColor: 'var(--ti-color-body)',
     },
     layout: {
-      gridTemplateColumns: '200px 1fr',
-      gridTemplateRows: '40px 1fr 32px',
+      gridTemplateColumns: '236px minmax(0, 1fr)',
+      gridTemplateRows: '48px minmax(0, 1fr) 32px',
       gap: '1px',
     },
     blocks: [
       {
         name: 'sky',
+        overflowMode: 'cover',
         grid: { gridColumnStart: 1, gridColumnEnd: 3 },
       },
       {
@@ -29,9 +30,11 @@ export function useDemoAppLayout(): LayoutGridProps {
       },
       {
         name: 'arena',
+        overflowMode: 'cover',
       },
       {
         name: 'foot',
+        overflowMode: 'cover',
         grid: { gridColumnStart: 2, gridColumnEnd: 3 },
       },
     ],

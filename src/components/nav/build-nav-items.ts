@@ -8,6 +8,7 @@ export interface NavItem {
   icon: string;
   href: string;
   text?: string;
+  label: string;
   race: TiComRace | string;
   group?: string;
   tags?: string[];
@@ -29,6 +30,7 @@ export function buildNavItems(): NavItem[] {
       icon: comInfo.icon || 'fas-question',
       href: `/${comInfo.name}`,
       text: comInfo.text,
+      label: comInfo.text || comInfo.name || '',
       race: comInfo.race,
       group: resolveItemGroup({ name: comInfo.name || '', group: (comInfo as { group?: string }).group }),
       tags: (comInfo as { tags?: string[] }).tags,

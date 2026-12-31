@@ -1,132 +1,120 @@
 <script setup lang="ts">
-  import { TiIcon, tiCheckComponent, tiGetComponent } from "@site0/tijs";
-  import { computed } from "vue";
-  import Playground from "../playground/Playground.vue";
+  import { I18n, TiIcon, tiGetComponent } from '@site0/tijs';
+  import { computed } from 'vue';
+  import { useDemoI18n } from '../../app/use-demo-i18n';
+  import Playground from '../playground/Playground.vue';
 
-  const emit = defineEmits(["toggle:theme_color"]);
-  /*-------------------------------------------------------
-
-                      Props
-
--------------------------------------------------------*/
   const props = defineProps({
-    comType: {
-      type: String,
-      default: "TiUnkown",
-    },
-    example: String,
-    theme_color: {
-      type: String,
-      default: "auto-color-mode",
-    },
-  });
-  /*-------------------------------------------------------
-
-                   Computed
-
--------------------------------------------------------*/
-  const CurrentCom = computed(() => {
-    return tiGetComponent(props.comType);
+    comType: { type: String, default: 'TiUnknown' },
+    example: { type: String, default: undefined },
   });
 
-  const ComEvents = computed(() => {
-    return CurrentCom.value?.events;
+  const { lang, t } = useDemoI18n();
+
+  const CurrentCom = computed(() => tiGetComponent(props.comType));
+  const ComEvents = computed(() => CurrentCom.value?.events || []);
+
+  const DisplayTitle = computed(() => {
+    void lang.value;
+    const com = CurrentCom.value as unknown as { text?: string; name?: string } | undefined;
+    if (!com) return props.comType;
+    return com.text ? I18n.text(com.text) : com.name || props.comType;
   });
-
-  const ThemeColorIcon = computed(() => {
-    switch (props.theme_color) {
-      case "light":
-        return "fas-sun";
-      case "dark":
-        return "fas-moon";
-      default:
-        return "fas-cloud-sun";
-    }
-  });
-
-  /*-------------------------------------------------------
-
-                   Watch
-
--------------------------------------------------------*/
+  const ComGroup = computed(() => (CurrentCom.value as unknown as { group?: string } | undefined)?.group);
 </script>
 
 <template>
   <div class="page-detail cover-parent">
-    <div v-if="!CurrentCom">Please Choose On Component</div>
+    <div v-if="!CurrentCom" class="detail-empty">{{ t('demo-choose-com') }}</div>
     <template v-else>
       <h3>
         <TiIcon :value="CurrentCom.icon" class="s32" />
-        <span>{{ CurrentCom.toString() }}</span>
-        <a @click="emit('toggle:theme_color')" :title="theme_color">
-          <TiIcon class="s24" :value="ThemeColorIcon" />
-        </a>
+        <span class="com-title">{{ comType }}</span>
+        <span class="com-label">{{ DisplayTitle }}</span>
+        <em v-if="ComGroup" class="group-badge">{{ ComGroup }}</em>
       </h3>
-      <blockquote v-if="ComEvents && ComEvents.length > 0">
+      <blockquote v-if="ComEvents.length > 0">
         <ul>
-          <li v-for="enm in ComEvents">
+          <li v-for="enm in ComEvents" :key="enm">
             <i class="fa-solid fa-bolt"></i>
             <span>{{ enm }}</span>
           </li>
         </ul>
       </blockquote>
-      <Playground :comType="comType" :example="example" />
+      <Playground :com-type="comType" :example="example" />
     </template>
   </div>
 </template>
 
 <style scoped lang="scss">
-  @use "@site0/tijs/sass/_all.scss" as *;
+  @use '@site0/tijs/sass/_all.scss' as *;
 
   .page-detail {
     @include flex-align-v-nowrap;
-    padding: 0.2rem;
+    padding: 6px;
+
+    .detail-empty {
+      padding: 2em;
+      color: var(--ti-color-track);
+    }
 
     > h3 {
-      @include flex-align($ai: center);
-      padding: SZ(10);
+      display: flex;
+      align-items: center;
+      padding: 4px 8px 8px;
       margin: 0;
+      gap: 10px;
 
-      > .ti-icon {
-        margin-right: SZ(12);
+      .com-title {
+        font-weight: 700;
       }
-
-      > span {
+      .com-label {
+        font-size: 0.85em;
+        font-weight: 400;
+        color: var(--ti-color-track);
         flex: 1 1 auto;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
-
-      > a {
-        color: inherit;
-        text-decoration: none;
-
-        &:hover {
-          color: var(--ti-color-secondary);
-        }
+      .group-badge {
+        font-style: normal;
+        font-size: 11px;
+        font-weight: 500;
+        padding: 1px 8px;
+        border-radius: 10px;
+        background: var(--ti-color-info-r);
+        color: var(--ti-color-info);
       }
     }
 
     > blockquote {
       background-color: var(--ti-color-bar);
-      margin: 0 0 1px 0;
-      padding: 0.3em;
-      border-radius: 0.2em 0.2em 0 0;
+      margin: 0 0 6px 0;
+      padding: 4px 6px;
+      border-radius: 6px;
+
       ul {
         @include flex-align;
+        flex-wrap: wrap;
+        gap: 4px;
         list-style: none;
         margin: 0;
         padding: 0;
+
         li {
           @include flex-align-nowrap;
           @include font-fixed;
-          font-size: 0.8em;
+          font-size: 11px;
           color: var(--ti-color-success-r);
           background-color: var(--ti-color-success);
-          padding: 0 0.5em;
-          margin: 0 0.1em;
-          border-radius: 0.5em;
+          padding: 0 7px;
+          line-height: 20px;
+          border-radius: 10px;
+
           > i {
             font-size: 10px;
-            margin-right: 0.5em;
+            margin-right: 4px;
           }
         }
       }
@@ -134,6 +122,7 @@
 
     > .demo-playground {
       flex: 1 1 auto;
+      min-height: 0;
     }
   }
 </style>
