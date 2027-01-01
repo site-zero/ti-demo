@@ -6,7 +6,7 @@ import * as example from './example/index.ts';
 const COM_TYPE = 'DemoTips';
 
 let en = {
-  'com-name': 'Demo Model',
+  'com-name': 'Tips Demo',
   'example-tips': 'Tips Box',
 };
 let cn = {
@@ -31,8 +31,9 @@ const DemoTipsInfo: TiComInfo = {
   },
   liveStyle: {
     width: '100%',
+    maxWidth: '1120px',
     height: '100%',
-    padding: '10px',
+    padding: '12px',
   },
   defaultProps: 'simple',
   exampleProps: [example.simple],
