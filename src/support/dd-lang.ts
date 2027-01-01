@@ -5,7 +5,7 @@ export const DD_LANG = [
   {
     icon: {
       type: "image",
-      src: `data:image/png;base64,${FLAG_CN}`,
+      value: `data:image/png;base64,${FLAG_CN}`,
     } as IconInput,
     value: "zh-cn",
     text: "简体中文",
@@ -13,7 +13,7 @@ export const DD_LANG = [
   {
     icon: {
       type: "image",
-      src: `data:image/png;base64,${FLAG_HK}`,
+      value: `data:image/png;base64,${FLAG_HK}`,
     } as IconInput,
     value: "zh-hk",
     text: "繁體中文",
@@ -21,7 +21,7 @@ export const DD_LANG = [
   {
     icon: {
       type: "image",
-      src: `data:image/png;base64,${FLAG_US}`,
+      value: `data:image/png;base64,${FLAG_US}`,
     } as IconInput,
     value: "en-us",
     text: "English (US)",
@@ -29,7 +29,7 @@ export const DD_LANG = [
   {
     icon: {
       type: "image",
-      src: `data:image/png;base64,${FLAG_UK}`,
+      value: `data:image/png;base64,${FLAG_UK}`,
     } as IconInput,
     value: "en-uk",
     text: "English",
