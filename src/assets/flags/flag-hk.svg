@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="-16 -16 544 544" aria-hidden="true" focusable="false"><!-- Glossy flag ball adapted from lipis/flag-icons (MIT, see LICENSE.flag-icons); recoloured, recentred and gloss overlay added. --><defs><clipPath id="flag-hk-clip"><circle cx="256" cy="256" r="256"/></clipPath><radialGradient id="flag-hk-shade" cx="30%" cy="24%" r="86%"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".48" stop-color="#fff" stop-opacity="0"/><stop offset=".74" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".46"/></radialGradient><linearGradient id="flag-hk-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g clip-path="url(#flag-hk-clip)"><g transform="translate(-85.3333 0) scale(1.066667)"><rect width="640" height="480" fill="#d80027"/>
+  <g transform="translate(7.5 -3.5)">
+    <path id="flag-hk-petal" fill="#fff" d="M346.3 103.1C267 98 230.6 201.9 305.6 240.3c-26-22.4-20.6-55.3-10.1-72.4l1.9 1.1c-13.8 23.5-11.2 52.7 11.1 71-12.7-12.3-9.5-39 12.1-48.9s23.6-39.3 16.4-49.1q-14.7-25.6 9.3-38.9M307.9 164l-4.7 7.4-1.8-8.6-8.6-2.3 7.8-4.3-.6-8.9 6.5 6.1 8.3-3.3-3.7 8.1 5.6 6.8z"/>
+    <use href="#flag-hk-petal" transform="rotate(72 312.5 243.5)"/>
+    <use href="#flag-hk-petal" transform="rotate(144 312.5 243.5)"/>
+    <use href="#flag-hk-petal" transform="rotate(216 312.5 243.5)"/>
+    <use href="#flag-hk-petal" transform="rotate(-72 312.5 243.5)"/>
+  </g>
+</g><circle cx="256" cy="256" r="256" fill="url(#flag-hk-shade)"/><ellipse cx="178" cy="124" rx="150" ry="74" transform="rotate(-25 178 124)" fill="url(#flag-hk-gloss)"/><circle cx="256" cy="256" r="252" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="5"/><circle cx="255" cy="256" r="252" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="6"/></g></svg>

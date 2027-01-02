@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="-16 -16 544 544" aria-hidden="true" focusable="false"><!-- Glossy flag ball adapted from lipis/flag-icons (MIT, see LICENSE.flag-icons); recoloured, recentred and gloss overlay added. --><defs><clipPath id="flag-kr-clip"><circle cx="256" cy="256" r="256"/></clipPath><radialGradient id="flag-kr-shade" cx="30%" cy="24%" r="86%"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".48" stop-color="#fff" stop-opacity="0"/><stop offset=".74" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".46"/></radialGradient><linearGradient id="flag-kr-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g clip-path="url(#flag-kr-clip)"><g transform="translate(-85.3333 0) scale(1.066667)"><g fill-rule="evenodd" transform="translate(89.8 .4)scale(.9375)">
+    <path fill="#f7f7f7" d="M-95.8-.4H587v512H-95.8Z"/>
+    <g transform="rotate(-56.3 361.6 -101.3)scale(10.66667)">
+      <g id="flag-kr-c">
+        <path id="flag-kr-b" fill="#2b2b2b" d="M-6-26H6v2H-6Zm0 3H6v2H-6Zm0 3H6v2H-6Z"/>
+        <use href="#flag-kr-b" width="100%" height="100%" y="44"/>
+      </g>
+      <path stroke="#f7f7f7" d="M0 17v10"/>
+      <path fill="#d80027" d="M0-12a12 12 0 0 1 0 24Z"/>
+      <path fill="#0052b4" d="M0-12a12 12 0 0 0 0 24A6 6 0 0 0 0 0Z"/>
+      <circle cy="-6" r="6" fill="#d80027"/>
+    </g>
+    <g transform="rotate(236.3 191.2 62.2)scale(10.66667)">
+      <use href="#flag-kr-c" width="100%" height="100%"/>
+      <path stroke="#f7f7f7" d="M0-23.5v3M0 17v3.5m0 3v3"/>
+    </g>
+  </g></g><circle cx="256" cy="256" r="256" fill="url(#flag-kr-shade)"/><ellipse cx="178" cy="124" rx="150" ry="74" transform="rotate(-25 178 124)" fill="url(#flag-kr-gloss)"/><circle cx="256" cy="256" r="252" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="5"/><circle cx="255" cy="256" r="252" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="6"/></g></svg>
