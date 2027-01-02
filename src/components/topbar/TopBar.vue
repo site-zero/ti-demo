@@ -296,6 +296,9 @@
     justify-content: space-between;
     width: 100%;
     height: 100%;
+    /* 作为 sky 的 grid 子项允许被压缩到容器宽：窄屏时右侧工具格贴右，
+       不再因顶栏最小内容宽把 sky 轨道撑宽而被块容器裁掉语言格 */
+    min-width: 0;
     padding: 0;
     box-sizing: border-box;
     background-color: transparent;
