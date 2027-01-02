@@ -436,6 +436,8 @@
       justify-content: flex-end;
       flex-wrap: nowrap;
       min-width: 0;
+      /* 工具格盖住中间 com-info 时要有不透明底色，避免透出下层文字 */
+      background-color: var(--ti-color-card);
     }
 
     .tool-cell {
@@ -447,6 +449,7 @@
       padding: 4px 14px;
       border-left: 1px solid var(--ti-color-info-r);
       flex: 0 0 auto;
+      background-color: var(--ti-color-card);
 
       .cell-label-row {
         display: flex;
